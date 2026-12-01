@@ -1,0 +1,62 @@
+# Bank Statement Format Benchmark (Synthetic Data)
+
+A small, fully synthetic reference set for people building or auditing bank-statement-to-spreadsheet converters. It documents how common statement layouts map to one canonical schema, how to verify a conversion with a balance check, and what QuickBooks / Xero / OFX exports typically expect.
+
+**All names, account numbers, merchants, dates and amounts below are invented. No real bank statement or personal data is included.**
+
+Maintained by the maker of [StatementDrop](https://statementdrop.com/) — a browser-local PDF statement converter. The examples here are format documentation, not a product pitch.
+
+## Canonical schema
+
+Every row is normalized to these fields before export:
+
+| Canonical field | Meaning | Example |
+| --- | --- | --- |
+| `date` | Posting date, `YYYY-MM-DD` | `2026-01-04` |
+| `description` | Counterparty / memo text | `COFFEE SHOP 14` |
+| `debit` | Money out, positive number, empty when credit | `4.75` |
+| `credit` | Money in, positive number, empty when debit | `1200.00` |
+| `balance` | Running balance after the row | `1195.25` |
+| `currency` | ISO 4217 code | `USD` |
+
+`amount` in raw exports is converted to `debit` or `credit` by sign; a negative amount becomes a debit, a positive amount becomes a credit.
+
+## Source format mapping
+
+| Source / layout | Raw date | Raw description | Raw amount | Raw balance | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Checking (Chase-style CSV) | `MM/DD/YYYY` | `Description` | `Amount` (signed) | `Balance` | Debits are negative; first row is the opening balance |
+| PayPal activity CSV | `MM/DD/YYYY` | `Name` + `Note` | `Amount` (signed) | `Balance` | `Type` column distinguishes `Payment` / `Deposit` |
+| Revolut CSV | `YYYY-MM-DD` | `Description` | `Amount` (signed) | `Balance` | Includes `Currency` and `Fee` columns |
+| Credit card CSV | `MM/DD/YYYY` | `Description` | `Amount` (signed) | blank | Statement closing balance used instead of per-row balance |
+
+See [schema/field-mapping.csv](schema/field-mapping.csv) for the machine-readable version.
+
+## Balance verification (the important part)
+
+For any page or statement you convert, the rows must satisfy:
+
+```
+Opening balance + Credits - Debits = Closing balance
+```
+
+Where `Credits` is the sum of all `credit` values and `Debits` is the sum of all `debit` values. If the two sides disagree, the converter should flag the affected page instead of exporting a wrong number. This catches skipped rows, OCR errors and mis-signed amounts.
+
+A longer walkthrough with worked examples lives at [How to verify a bank statement conversion](https://statementdrop.com/how-to-verify-bank-statement-conversion).
+
+## Export format notes
+
+- **CSV / Excel:** one row per transaction; use `MM/DD/YYYY` or ISO dates consistently; keep debit and credit in separate columns.
+- **QuickBooks:** import wants a date, a payee/description, and a signed amount column; debit/credit split columns also work.
+- **Xero:** date, description, and a unit-amount column; bank imports tolerate a running-balance column if present.
+- **OFX / QFX:** uses `<STMTTRN>` blocks with `<DTPOSTED>`, `<TRNAMT>`, `<NAME>`, `<MEMO>` and a `<BALAMT>` closing balance.
+
+Sample files live under [`data/`](data/) and [`examples/`](examples/).
+
+## Try the converter
+
+[StatementDrop](https://statementdrop.com/) runs this kind of parsing entirely in the browser — the PDF is never uploaded — and applies the balance check above before exporting to Excel, CSV, QuickBooks, Xero or OFX.
+
+## License
+
+Documentation and synthetic samples are released under MIT. Replace the fictional data with your own only if you have the right to do so.

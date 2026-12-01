@@ -1,0 +1,5 @@
+Date,Description,Amount,Balance,Currency,Fee
+2026-02-01,Opening balance,500.00,500.00,USD,0.00
+2026-02-02,Transit pass,-2.40,497.60,USD,0.00
+2026-02-05,Client payment,300.00,797.60,USD,0.00
+2026-02-06,Currency exchange fee,-1.10,796.50,USD,1.10

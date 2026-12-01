@@ -1,0 +1,25 @@
+canonical,source,source_field,transform
+date,chase_csv,Date,MM/DD/YYYY -> YYYY-MM-DD
+description,chase_csv,Description,trim
+debit,chase_csv,Amount,negative -> abs
+credit,chase_csv,Amount,positive -> value
+balance,chase_csv,Balance,number
+currency,chase_csv,,default USD
+date,paypal_csv,Date,MM/DD/YYYY -> YYYY-MM-DD
+description,paypal_csv,Name + Note,concat with space
+debit,paypal_csv,Amount,negative -> abs
+credit,paypal_csv,Amount,positive -> value
+balance,paypal_csv,Balance,number
+currency,paypal_csv,Currency,uppercase
+date,revolut_csv,Date,ISO passthrough
+description,revolut_csv,Description,trim
+debit,revolut_csv,Amount,negative -> abs
+credit,revolut_csv,Amount,positive -> value
+balance,revolut_csv,Balance,number
+currency,revolut_csv,Currency,uppercase
+date,credit_card_csv,Transaction Date,MM/DD/YYYY -> YYYY-MM-DD
+description,credit_card_csv,Description,trim
+debit,credit_card_csv,Amount,positive purchase -> abs
+credit,credit_card_csv,Amount,negative payment/refund -> value
+balance,credit_card_csv,,statement closing balance only
+currency,credit_card_csv,,default USD
