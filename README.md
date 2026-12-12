@@ -63,7 +63,7 @@ A longer walkthrough with worked examples lives at [How to verify a bank stateme
 - **CSV / Excel:** one row per transaction; use `MM/DD/YYYY` or ISO dates consistently; keep debit and credit in separate columns.
 - **QuickBooks:** import wants a date, a payee/description, and a signed amount column; debit/credit split columns also work.
 - **Xero:** date, description, and a unit-amount column; bank imports tolerate a running-balance column if present.
-- **OFX / QFX:** uses `<STMTTRN>` blocks with `<DTPOSTED>`, `<TRNAMT>`, `<NAME>`, `<MEMO>` and a `<BALAMT>` closing balance.
+- **OFX / QFX:** uses `<STMTTRN>` blocks with `<DTPOSTED>`, `<TRNAMT>`, `<NAME>`, `<MEMO>` and a `<BALAMT>` closing balance. A line-by-line breakdown, including the five fields that decide whether an import lands, is in [examples/ofx-field-guide.md](examples/ofx-field-guide.md).
 
 Sample files live under [`data/`](data/) and [`examples/`](examples/).
 
