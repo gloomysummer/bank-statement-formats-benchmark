@@ -32,6 +32,20 @@ Every row is normalized to these fields before export:
 
 See [schema/field-mapping.csv](schema/field-mapping.csv) for the machine-readable version.
 
+
+## Per-layout notes (synthetic)
+
+The same canonical schema comes out of four very different layouts. These are the differences that break naive converters:
+
+| Layout | Date format on the PDF | Running balance | Notable traps |
+| --- | --- | --- | --- |
+| Bank checking (Chase-style) | `MM/DD` or `MM/DD/YYYY` | Yes, one column | Page headers repeat the table header mid-page; footer legal text can look like a transaction row |
+| Credit card | `MM/DD` | **No** | Charges and payments use a different sign convention; reconciliation must use the statement's closing figure |
+| PayPal activity | `MM/DD/YYYY` | No | Gross / fee / net columns; the net column is the only one that reconciles to the account balance |
+| Revolut (multi-currency) | `DD MMM YYYY` | Yes, per currency pocket | One account has separate EUR / GBP / USD pockets; a single "balance" column is meaningless without the currency |
+
+A machine-readable schema for the canonical row lives in [`schema/schema.json`](schema/schema.json).
+
 ## Balance verification (the important part)
 
 For any page or statement you convert, the rows must satisfy:

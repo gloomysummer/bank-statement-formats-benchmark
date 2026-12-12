@@ -1,0 +1,51 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/gloomysummer/bank-statement-formats-benchmark/schema/schema.json",
+  "title": "Canonical bank statement transaction row",
+  "description": "One normalized transaction row produced by a bank-statement-to-spreadsheet converter. Debit and credit are mutually exclusive positive numbers.",
+  "type": "object",
+  "required": ["date", "description", "currency"],
+  "additionalProperties": false,
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Posting date in YYYY-MM-DD. Use the posting date, not the authorisation date.",
+      "examples": ["2026-01-04"]
+    },
+    "description": {
+      "type": "string",
+      "description": "Counterparty or memo text exactly as printed on the statement.",
+      "examples": ["COFFEE SHOP 14"]
+    },
+    "debit": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Money out, positive number. Empty or absent when the row is a credit."
+    },
+    "credit": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Money in, positive number. Empty or absent when the row is a debit."
+    },
+    "balance": {
+      "type": "number",
+      "description": "Running balance after the row. Absent for layouts without a running-balance column, such as credit card statements."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "ISO 4217 currency code.",
+      "examples": ["USD", "GBP", "EUR"]
+    },
+    "source_page": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Page the row was read from, so a failed balance check can be traced back."
+    }
+  },
+  "oneOf": [
+    { "required": ["debit"], "not": { "required": ["credit"] } },
+    { "required": ["credit"], "not": { "required": ["debit"] } }
+  ]
+}
