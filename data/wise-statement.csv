@@ -1,0 +1,4 @@
+TransferWise ID,Date,Amount,Currency,Description,Payment Reference,Running Balance,Exchange From,Exchange To,Exchange Rate,Total fees
+CARD-100291,03-02-2026,-45.00,EUR,Card transaction at EURO HOTEL EXAMPLE,,1455.00,,,,0.00
+TRANSFER-884201,06-02-2026,1200.00,EUR,Received money from ACME GMBH,INV-2026-04,2655.00,,,,0.00
+CONVERSION-33102,08-02-2026,-500.00,EUR,Converted 500.00 EUR to USD,,2155.00,EUR,USD,1.0842,2.15
