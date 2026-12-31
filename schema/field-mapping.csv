@@ -23,3 +23,21 @@ debit,credit_card_csv,Amount,positive purchase -> abs
 credit,credit_card_csv,Amount,negative payment/refund -> value
 balance,credit_card_csv,,statement closing balance only
 currency,credit_card_csv,,default USD
+date,brex_csv,Posted Date,ISO passthrough (YYYY-MM-DD)
+description,brex_csv,Statement Descriptor,trim (append Department/User to memo if needed)
+debit,brex_csv,Amount,positive card charge -> abs
+credit,brex_csv,Amount,negative payment/refund -> abs
+balance,brex_csv,,statement closing balance only (card)
+currency,brex_csv,Currency,uppercase
+date,mercury_csv,Date (UTC),MM-DD-YYYY -> YYYY-MM-DD
+description,mercury_csv,Description,trim (Bank Description as memo)
+debit,mercury_csv,Amount,negative -> abs
+credit,mercury_csv,Amount,positive -> value
+balance,mercury_csv,,reconcile against monthly PDF opening/closing balance
+currency,mercury_csv,,default USD
+date,wise_csv,Date,DD-MM-YYYY -> YYYY-MM-DD
+description,wise_csv,Description,trim (append Payment Reference if present)
+debit,wise_csv,Amount,negative -> abs (watch Total fees & FX conversions)
+credit,wise_csv,Amount,positive -> value
+balance,wise_csv,Running Balance,number (per currency pocket)
+currency,wise_csv,Currency,uppercase (split file per currency)
