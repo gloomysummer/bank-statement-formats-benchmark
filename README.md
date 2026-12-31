@@ -46,6 +46,19 @@ The same canonical schema comes out of four very different layouts. These are th
 
 A machine-readable schema for the canonical row lives in [`schema/schema.json`](schema/schema.json).
 
+## Modern fintech & corporate bank mapping to QuickBooks CSV
+
+Startups and international businesses frequently export PDF or CSV statements from **Brex**, **Mercury**, **Wise**, and **Revolut** before importing into QuickBooks Online (3-column `Date,Description,Amount` or 4-column `Date,Description,Credit,Debit`) or QuickBooks Desktop Web Connect (`.qbo`). Each provider uses different date formats, sign conventions, and multi-currency layouts:
+
+| Provider | Raw Date | QuickBooks CSV Mapping (`Date,Description,Amount`) | Key Sign / Import Trap | Format Reference |
+| --- | --- | --- | --- | --- |
+| **Brex** (Card & Cash) | `YYYY-MM-DD` (`Posted Date`) | `Posted Date` → `Date`, `Statement Descriptor` → `Description`, inverted card `Amount` → `Amount` | Brex corporate card statements print purchases as **positive** and payments as **negative**; invert signs for QuickBooks Credit Card CSV/QBO and separate Card vs Cash accounts. | [Brex statement format & export guide](https://statementdrop.com/brex-statement) |
+| **Mercury** (Checking / Treasury) | `MM-DD-YYYY` (`Date (UTC)`) | `Date (UTC)` → `Date`, `Description` (or `Bank Description`) → `Description`, signed `Amount` → `Amount` | Hyphenated `MM-DD-YYYY` UTC dates can misparse in locale-sensitive Excel/QuickBooks imports; filter `Status = Failed/Cancelled` rows before reconciling against PDF closing balance. | [Mercury bank statement export guide](https://statementdrop.com/mercury-bank-statement) |
+| **Wise** (Multi-currency) | `DD-MM-YYYY` (`Date`) | `Date` → `Date`, `Description` + `Payment Reference` → `Description`, signed `Amount` → `Amount` | Day-first `DD-MM-YYYY` dates swap month/day under US QuickBooks settings; split exports **per currency pocket** (`USD`, `EUR`, `GBP`) and account for `Total fees` / FX conversion pairs. | [Wise bank statement export guide](https://statementdrop.com/wise-bank-statement) |
+| **Revolut** (Personal / Business) | `YYYY-MM-DD` or `DD MMM YYYY` | `Completed Date` → `Date`, `Description` → `Description`, signed `Amount` (minus separate `Fee` if un-netted) → `Amount` | Multi-currency pockets share one ledger export; internal pocket transfers create mirror rows that must be matched rather than double-counted as income/expense. | [Revolut bank statement export guide](https://statementdrop.com/revolut-statement) |
+
+For QuickBooks Desktop `.qbo` Web Connect imports (including `<INTU.BID>`, `<BANKACCTFROM>` vs `<CCACCTFROM>`, deterministic `<FITID>`, and fixing OL-221 / OL-222 errors), see [examples/qbo-web-connect-guide.md](examples/qbo-web-connect-guide.md).
+
 ## Balance verification (the important part)
 
 For any page or statement you convert, the rows must satisfy:
@@ -69,7 +82,7 @@ Sample files live under [`data/`](data/) and [`examples/`](examples/).
 
 ## Try the converter
 
-[StatementDrop](https://statementdrop.com/) runs this kind of parsing entirely in the browser — the PDF is never uploaded — and applies the balance check above before exporting to Excel, CSV, QuickBooks, Xero or OFX.
+[StatementDrop](https://statementdrop.com/) runs this kind of parsing entirely in the browser — the PDF is never uploaded — and applies the balance check above before exporting to Excel, CSV, QuickBooks, Xero or [OFX/QBO](https://statementdrop.com/ofx-converter) (free tier: 5-row preview without sign-up, plus **10 free pages on sign-up and 10 free pages/day** with Google sign-in).
 
 ## License
 
